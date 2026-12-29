@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="tiny5-regular">
+<html lang="it" class="tiny5-regular">
 
 <head>
     <meta charset="utf-8">
@@ -25,62 +25,46 @@
 </script>
 
 <body>
-    <header class="indexHeader">
-        <h1>Sei Di Brescello Se</h1>
+    <header class="siteHeader">
+        <p class="siteTitle">Sei di Br Se</p>
     </header>
-    <div id="offcanvas-menu" class="offcanvas">
-        <div class="close-btn-cont">
-            <button class="close-btn">&times;</button>
-        </div>
-
-        <nav>
-            <ul>
-                <a href="index.html">
-                    <li>Home</li>
-                </a>
-                <a href="spot.html">
-                    <li>Spot</li>
-                </a>
-                <a href="soggetti.html">
-                    <li>Soggetti</li>
-                </a>
-                <a href="ss.html">
-                    <li>SoulSilver</li>
-                </a>
-            </ul>
-        </nav>
-    </div>
-    <button id="menu-toggle" class="menu-btn">☰</button>
+    <script src="script/nav.js"></script>
     <div class="altroWrap">
-        <div class="mainContenuto">
-            <h2>1) Sei fatto così:</h2>
-            <div class="contentWrapper">
-                <div class="imgWrap"><img src="img/Brescellese1.jpg" alt="Brescellese Tipico"></div>
-                <p>
-                    Se sei fatto così non ci sono scuse.
-                </p>
+        <section class="hero">
+            <h1>Sei Di Brescello Se...</h1>
+            <p>La storia, la community e le curiosità della Cumpa del Bocciodromo.</p>
+        </section>
+
+        <section class="blocco">
+            <figure class="imgWrap"><img src="img/Brescellese1.webp" width="900" height="1166" alt="Goblin con sigarette in bocca e dietro l'orecchio, uno zainetto e un pacchetto in mano"></figure>
+            <div class="testo">
+                <h2>1) Sei fatto così</h2>
+                <p>Se sei fatto così non ci sono scuse.</p>
             </div>
-        </div>
-        <div class="mainContenuto1">
-            <h2>2) Tifi brescello picardo:</h2>
-            <div class="contentWrapper">
-                <div class="imgWrap"><img src="img/Brescellese2.jpg" alt="Brescellese Tipico"></div>
-                <p>
-                    Il nostro capo ultras, bannato da tutti gli stadi della provincia.
-                </p>
+        </section>
+        <section class="blocco">
+            <figure class="imgWrap"><img src="img/Brescellese2.webp" width="900" height="1200" loading="lazy" alt="Il capo ultras seduto di notte su un tavolo da picnic"></figure>
+            <div class="testo">
+                <h2>2) Tifi brescello picardo</h2>
+                <p>Il nostro capo ultras, bannato da tutti gli stadi della provincia.</p>
             </div>
-        </div>
-        <div class="mainContenuto">
-            <h2>3) Sei analfabeta rimasto:</h2>
-            <div class="contentWrapper">
-                <div class="imgWrap"><img src="img/Brescellese3.jpg" alt="Brescellese Tipico"></div>
-                <p>
-                    Tipo il tizio nella foto, parla a versi e scrocca sempre.
-                </p>
+        </section>
+        <section class="blocco">
+            <figure class="imgWrap"><img src="img/Brescellese3.webp" width="900" height="1200" loading="lazy" alt="Ragazzo di spalle in felpa chiara dentro un'auto, visto dal finestrino appannato"></figure>
+            <div class="testo">
+                <h2>3) Sei analfabeta rimasto</h2>
+                <p>Tipo il tizio nella foto, parla a versi e scrocca sempre.</p>
             </div>
-        </div>
+        </section>
+
+        <section class="continua">
+            <h2>Continua il giro</h2>
+            <ul class="cards cards--larghe">
+                <li><a class="card" href="spot.html"><img src="img/nenni1-900.webp" width="900" height="675" loading="lazy" alt=""><span>Spot</span></a></li>
+                <li><a class="card" href="soggetti.html"><img src="img/saibborg.webp" width="900" height="1350" loading="lazy" alt=""><span>Soggetti</span></a></li>
+            </ul>
+        </section>
     </div>
-    <script src="script/script.js"></script>
     <script src="" async defer></script>
     <footer>Made by JimmyDev</footer>
 </body>

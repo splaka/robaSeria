@@ -1,53 +1,79 @@
-// Select elements
-const menu = document.getElementById('offcanvas-menu');
-const toggleButton = document.getElementById('menu-toggle');
-const closeButton = document.querySelector('.close-btn');
+// Trasforma ogni <article class="scheda"> in una card che apre la scheda completa.
+// Per aggiungere una scheda basta un nuovo <article> nella pagina.
+// L'indirizzo segue la scheda aperta (es. soggetti.html#kagne-west), quindi si può
+// condividere e il tasto Indietro la chiude.
+(() => {
+    const container = document.querySelector('.schede');
+    if (!container) return;
 
-// Open menu and hide the toggle button
-toggleButton.addEventListener('click', () => {
-    menu.classList.add('show');
-    toggleButton.style.display = 'none'; // Hide the button
-});
+    const cards = document.createElement('ul');
+    cards.className = 'cards';
+    cards.classList.toggle('cards--larghe', container.classList.contains('schede--larghe'));
 
-window.addEventListener('scroll', () => {
-    if (window.scrollY > 5) {
-        toggleButton.classList.add('visible');
-    } else if (!menu.classList.contains('show')) {
-        toggleButton.classList.remove('visible');
-    }
-});
+    const dialogs = new Map();
+    let openedFromPage = false;
+    let lastCard = null;
 
-closeButton.addEventListener('click', () => {
-    menu.classList.remove('show');
-    toggleButton.style.display = 'block'; // Show the button
-});
+    container.querySelectorAll('.scheda').forEach((article) => {
+        const title = article.querySelector('h2');
+        title.id = `${article.id}-titolo`;
 
-// Close the menu when clicking outside of it and show the toggle button
-document.addEventListener('click', (e) => {
-    if (!menu.contains(e.target) && !toggleButton.contains(e.target)) {
-        menu.classList.remove('show');
-        toggleButton.style.display = 'block'; // Show the button
-    }
-});
+        // Card
+        const link = document.createElement('a');
+        link.className = 'card';
+        link.href = `#${article.id}`;
+        const image = article.querySelector('img').cloneNode();
+        image.alt = ''; // il nome è già scritto sotto
+        const name = document.createElement('span');
+        name.textContent = title.textContent;
+        link.append(image, name);
+        const item = document.createElement('li');
+        item.append(link);
+        cards.append(item);
 
-// Seleziona tutti gli elementi con classe "accordion"
-var acc = document.getElementsByClassName("accordion");
-
-// Aggiunge un evento click a ogni elemento
-for (var i = 0; i < acc.length; i++) {
-    acc[i].addEventListener("click", function () {
-        // Alterna la classe "active"
-        this.classList.toggle("active");
-
-        // Gestisce il pannello successivo
-        var panel = this.nextElementSibling;
-
-        // Mostra o nasconde il pannello
-        if (panel.style.maxHeight) {
-            panel.style.maxHeight = null; // Chiude il pannello
-        } else {
-            panel.style.maxHeight = panel.scrollHeight + "px"; // Mostra il pannello
-        }
+        // Scheda completa
+        const dialog = document.createElement('dialog');
+        dialog.className = 'schedaDialog';
+        dialog.setAttribute('aria-labelledby', title.id);
+        const closeButton = document.createElement('button');
+        closeButton.type = 'button';
+        closeButton.className = 'schedaChiudi';
+        closeButton.setAttribute('aria-label', 'Chiudi la scheda');
+        closeButton.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', (e) => {
+            if (e.target === dialog) dialog.close(); // clic sullo sfondo
+        });
+        dialog.addEventListener('close', () => {
+            if (location.hash !== link.hash) return;
+            if (openedFromPage) history.back();
+            else {
+                history.replaceState(null, '', location.pathname + location.search);
+                link.focus();
+            }
+        });
+        dialog.append(closeButton, article);
+        container.append(dialog);
+        dialogs.set(link.hash, dialog);
     });
-}
 
+    container.prepend(cards);
+
+    function syncWithHash() {
+        dialogs.forEach((dialog, hash) => {
+            if (hash === location.hash) {
+                lastCard = cards.querySelector(`[href="${hash}"]`);
+                if (!dialog.open) dialog.showModal();
+            } else if (dialog.open) {
+                dialog.close();
+            }
+        });
+    }
+
+    window.addEventListener('hashchange', () => {
+        openedFromPage = true;
+        syncWithHash();
+        // Chiusa la scheda, il focus torna alla sua card
+        if (!dialogs.has(location.hash)) lastCard?.focus();
+    });
+    syncWithHash();
+})();

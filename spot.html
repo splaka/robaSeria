@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="tiny5-regular">
+<html lang="it" class="tiny5-regular">
 
 <head>
     <meta charset="utf-8">
@@ -24,88 +24,63 @@
 </script>
 
 <body>
-    <header class="indexHeader">
-        <h1>Spot Interessanti</h1>
+    <header class="siteHeader">
+        <h1 class="siteTitle">Spot Interessanti</h1>
     </header>
-    <div id="offcanvas-menu" class="offcanvas">
-        <div class="close-btn-cont">
-            <button class="close-btn">&times;</button>
-        </div>
-
-        <nav>
-            <ul>
-                <a href="index.html">
-                    <li>Home</li>
-                </a>
-                <a href="spot.html">
-                    <li>Spot</li>
-                </a>
-                <a href="soggetti.html">
-                    <li>Soggetti</li>
-                </a>
-                <a href="ss.html">
-                    <li>SoulSilver</li>
-                </a>
-            </ul>
-        </nav>
-    </div>
+    <script src="script/nav.js"></script>
     <div class="altroWrap">
-        <button class="accordion">
-            <h2>Bocciodromo</h2>
-        </button>
-        <div class="panel">
-            <div class="mainContenuto">
-                <h2>La lore:</h2>
-                <div class="contentWrapper">
-                    <div class="imgWrap"><img src="img/boccioMerda.PNG" alt="Brescellese Tipico">
+        <p class="intro">Scegli dove andare.</p>
+        <div class="schede schede--larghe">
+            <article class="scheda" id="bocciodromo">
+                <h2>Bocciodromo</h2>
+                <div class="blocco">
+                    <figure class="imgWrap">
+                        <img src="img/boccioMerda.webp" width="900" height="1951" loading="lazy" alt="Post di Facebook con una foto del parco: panchina di pietra, bottiglie e rifiuti a terra">
                         <figcaption>Karen fa una foto.</figcaption>
+                    </figure>
+                    <div class="testo">
+                        <p>
+                            Posto OG per la storia della cumpa, numerosi eventi di rilievo ed importanza storica sono
+                            accaduti qua.
+                        </p>
                     </div>
-                    <p>
-                        Posto OG per la storia della cumpa, numerosi eventi di rilievo ed importanza storica sono
-                        accaduti qua.
-                    </p>
                 </div>
-            </div>
-        </div>
-        <button class="accordion">
-            <h2>Parco Nenni</h2>
-        </button>
-        <div class="panel">
-            <div class="mainContenuto">
-                <h2>La lore:</h2>
-                <div class="contentWrapper">
-                    <div class="imgWrap"><img src="img/nenni1.webp" alt="Brescellese Tipico">
+            </article>
+            <article class="scheda" id="parco-nenni">
+                <h2>Parco Nenni</h2>
+                <div class="blocco">
+                    <figure class="imgWrap">
+                        <img src="img/nenni1-900.webp" width="900" height="675" loading="lazy" alt="Viale alberato del parco Nenni con foglie a terra">
                         <figcaption>Foto nenni.</figcaption>
+                    </figure>
+                    <div class="testo">
+                        <p>
+                            Parchetto random di fianco alla caserma dei cani, spesso usato come scorciatoia per andare verso
+                            il Famila.
+                            Verso sera il capo ultras ci porta a passeggio i cani, evitare se non si vuole essere
+                            bloccati da una cutscene non skippabile.
+                        </p>
                     </div>
-                    <p>
-                        Parchetto random di fianco alla caserma dei cani, spesso usato come scorciatoia per andare verso
-                        il Famila.
-                        Verso sera il capo ultras ci porta a passeggio i cani, evitare se non si vuole essere
-                        bloccati da una cutscene non skippabile.
-                    </p>
                 </div>
-            </div>
-        </div>
-        <button class="accordion">
-            <h2>Stazione</h2>
-        </button>
-        <div class="panel">
-            <div class="mainContenuto">
-                <h2>La lore:</h2>
-                <div class="contentWrapper">
-                    <div class="imgWrap"><img src="img/stazionebr.jpg" alt="Brescellese Tipico">
+            </article>
+            <article class="scheda" id="stazione">
+                <h2>Stazione</h2>
+                <div class="blocco">
+                    <figure class="imgWrap">
+                        <img src="img/stazionebr.jpg" width="540" height="312" loading="lazy" alt="La stazione gialla di Brescello vista dai binari">
                         <figcaption>Foto stasione.</figcaption>
+                    </figure>
+                    <div class="testo">
+                        <p>
+                            Non è pericolosa, ma nemmeno accogliente.
+                            Ci si va per abitudine, non per necessità.
+                            È uno di quei posti dove si finisce senza motivo preciso, e ci si resta un po’ più del previsto.
+                        </p>
                     </div>
-                    <p>
-                        Non è pericolosa, ma nemmeno accogliente.
-                        Ci si va per abitudine, non per necessità.
-                        È uno di quei posti dove si finisce senza motivo preciso, e ci si resta un po’ più del previsto.
-                    </p>
                 </div>
-            </div>
+            </article>
         </div>
     </div>
-    <button id="menu-toggle" class="menu-btn">☰</button>
     <script src="script/script.js"></script>
     <script src="" async defer></script>
     <footer>Made by JimmyDev</footer>
