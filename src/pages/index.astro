@@ -1,16 +1,12 @@
 ---
 import BlocchiAlternati from '@/components/BlocchiAlternati.astro';
 import Blocco from '@/components/Blocco.astro';
-import Card from '@/components/Card.astro';
-import Griglia from '@/components/Griglia.astro';
 import Hero from '@/components/Hero.astro';
 import Base from '@/layouts/Base.astro';
 
 import goblin from '@/assets/img/Brescellese1.jpg';
 import capoUltras from '@/assets/img/Brescellese2.jpg';
 import analfabeta from '@/assets/img/Brescellese3.jpg';
-import parcoNenni from '@/assets/img/nenni1.webp';
-import saibborg from '@/assets/img/saibborg.png';
 ---
 
 <Base descrizione="Scopri la storia, la community e le curiosità della Cumpa del Bocciodromo. Un luogo unico da raccontare!">
@@ -45,18 +41,4 @@ import saibborg from '@/assets/img/saibborg.png';
             <p>Tipo il tizio nella foto, parla a versi e scrocca sempre.</p>
         </Blocco>
     </BlocchiAlternati>
-
-    <section class="continua">
-        <h2>Continua il giro</h2>
-        <Griglia colonne={2} formato="largo">
-            <Card href="/spot.html" nome="Spot" foto={parcoNenni} />
-            <Card href="/soggetti.html" nome="Soggetti" foto={saibborg} />
-        </Griglia>
-    </section>
 </Base>
-
-<style>
-    .continua h2 {
-        margin-bottom: 16px;
-    }
-</style>

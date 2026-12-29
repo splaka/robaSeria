@@ -254,7 +254,9 @@ const corrente = percorso(Astro.url.pathname);
             left: 0;
             width: min(280px, 80vw);
             overflow-y: auto;
-            background-color: #333;
+            box-sizing: border-box;
+            border-right: 3px solid var(--blu);
+            background-color: black;
             font-size: 1rem;
             /* Da chiuso è escluso anche dalla navigazione con Tab */
             visibility: hidden;
@@ -274,12 +276,12 @@ const corrente = percorso(Astro.url.pathname);
         }
 
         .siteNav a:not([aria-current]):active {
-            background-color: #575757;
+            background-color: #333;
         }
 
         @media (hover: hover) {
             .siteNav a:not([aria-current]):hover:not(:active) {
-                background-color: #444;
+                background-color: #1a1a1a;
             }
         }
 
