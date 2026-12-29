@@ -1,0 +1,21 @@
+---
+/** Serie di <Blocco>: su desktop la foto sta una volta a sinistra e una a destra, da sola. */
+---
+
+<div class="alternati">
+    <slot />
+</div>
+
+<style>
+    .alternati > :global(.blocco) {
+        margin-block: 24px 56px;
+    }
+
+    @media (min-width: 768px) {
+        .alternati > :global(.blocco:nth-child(even)) {
+            flex-direction: row-reverse;
+            justify-content: space-between;
+            text-align: right;
+        }
+    }
+</style>

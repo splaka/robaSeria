@@ -1,0 +1,20 @@
+---
+/** Google Analytics, solo nel sito pubblicato: durante "npm run dev" non registra visite. */
+import { SITO } from '@/config/sito';
+
+const id = SITO.analyticsId;
+---
+
+{
+    import.meta.env.PROD && id && (
+        <Fragment>
+            <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${id}`} />
+            <script is:inline define:vars={{ id }}>
+                window.dataLayer = window.dataLayer || [];
+                function gtag() { dataLayer.push(arguments); }
+                gtag('js', new Date());
+                gtag('config', id);
+            </script>
+        </Fragment>
+    )
+}

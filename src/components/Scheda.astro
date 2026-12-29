@@ -1,0 +1,188 @@
+---
+/**
+ * Scheda a comparsa. Si apre con qualsiasi link a "#id", ad esempio una <Card href="#id">.
+ * L'indirizzo segue la scheda aperta (soggetti.html#saibborg): si può condividere,
+ * e il tasto Indietro la chiude. Il contenuto va fra i tag.
+ */
+interface Props {
+    /** Indirizzo della scheda, senza spazi né accenti. Unico nella pagina. */
+    id: string;
+    titolo: string;
+}
+
+const { id, titolo } = Astro.props;
+---
+
+<dialog class="schedaDialog" data-scheda={id} aria-labelledby={`${id}-titolo`}>
+    <button type="button" class="schedaChiudi" aria-label="Chiudi la scheda"></button>
+    <article class="scheda" id={id}>
+        <h2 id={`${id}-titolo`}>{titolo}</h2>
+        <div class="contenuto">
+            <slot />
+        </div>
+    </article>
+</dialog>
+
+<script>
+    const dialogs = new Map<string, HTMLDialogElement>();
+    let openedFromPage = false;
+    let lastOpener: HTMLElement | null = null;
+
+    const findOpener = (hash: string) => document.querySelector<HTMLElement>(`a[href="${hash}"]`);
+
+    document.querySelectorAll<HTMLDialogElement>('dialog[data-scheda]').forEach((dialog) => {
+        const hash = `#${dialog.dataset.scheda}`;
+        dialogs.set(hash, dialog);
+
+        dialog.querySelector('.schedaChiudi')!.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', (e) => {
+            if (e.target === dialog) dialog.close(); // clic sullo sfondo
+        });
+        dialog.addEventListener('close', () => {
+            if (location.hash !== hash) return;
+            if (openedFromPage) history.back();
+            else {
+                history.replaceState(null, '', location.pathname + location.search);
+                findOpener(hash)?.focus();
+            }
+        });
+    });
+
+    function syncWithHash() {
+        dialogs.forEach((dialog, hash) => {
+            if (hash === location.hash) {
+                lastOpener = findOpener(hash);
+                if (!dialog.open) dialog.showModal();
+            } else if (dialog.open) {
+                dialog.close();
+            }
+        });
+    }
+
+    window.addEventListener('hashchange', () => {
+        openedFromPage = true;
+        syncWithHash();
+        // Chiusa la scheda, il focus torna alla sua card
+        if (!dialogs.has(location.hash)) lastOpener?.focus();
+    });
+    syncWithHash();
+</script>
+
+<style>
+    :global(html:has(dialog[open])) {
+        overflow: hidden;
+    }
+
+    .schedaDialog {
+        /* Posizione esplicita: serve anche durante l'animazione di chiusura */
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        grid-template-rows: minmax(0, 1fr);
+        box-sizing: border-box;
+        width: min(960px, 100% - 24px);
+        max-width: none;
+        max-height: calc(100dvh - 24px);
+        padding: 0;
+        overflow: hidden;
+        border: 3px solid var(--accent);
+        background-color: black;
+        color: white;
+    }
+
+    .schedaDialog[open] {
+        display: grid;
+    }
+
+    .schedaDialog::backdrop {
+        background-color: rgb(0 0 0 / 0.8);
+    }
+
+    /* Comparsa e chiusura: dissolvenza con un leggero ingrandimento.
+       I browser che non supportano @starting-style mostrano la scheda subito */
+    @media (prefers-reduced-motion: no-preference) {
+        .schedaDialog,
+        .schedaDialog::backdrop {
+            opacity: 0;
+            transition: opacity 0.25s ease, transform 0.25s ease-out,
+                display 0.25s allow-discrete, overlay 0.25s allow-discrete;
+        }
+
+        .schedaDialog {
+            transform: translateY(24px) scale(0.92);
+        }
+
+        .schedaDialog[open],
+        .schedaDialog[open]::backdrop {
+            opacity: 1;
+            transform: none;
+        }
+
+        @starting-style {
+            .schedaDialog[open],
+            .schedaDialog[open]::backdrop {
+                opacity: 0;
+            }
+
+            .schedaDialog[open] {
+                transform: translateY(24px) scale(0.92);
+            }
+        }
+    }
+
+    .scheda {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    /* Il nome resta visibile mentre si scorre il testo */
+    h2 {
+        position: sticky;
+        top: 0;
+        padding: 14px 64px 14px 20px;
+        background-color: #333;
+    }
+
+    .contenuto {
+        padding: 20px;
+    }
+
+    .schedaChiudi {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        z-index: 1;
+        width: 48px;
+        height: 48px;
+        padding: 0;
+        border: none;
+        background: none;
+        color: white;
+        cursor: pointer;
+    }
+
+    .schedaChiudi::before,
+    .schedaChiudi::after {
+        content: '';
+        position: absolute;
+        top: 22px;
+        left: 11px;
+        width: 26px;
+        height: 4px;
+        background-color: currentColor;
+        transform: rotate(45deg);
+    }
+
+    .schedaChiudi::after {
+        transform: rotate(-45deg);
+    }
+
+    .schedaChiudi:hover {
+        color: var(--accent);
+    }
+
+    .schedaChiudi:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -4px;
+    }
+</style>

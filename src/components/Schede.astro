@@ -1,0 +1,65 @@
+---
+/**
+ * Griglia di card, ognuna apre la sua scheda completa. Legge i file di una cartella
+ * di src/content/: per aggiungere una scheda basta un nuovo file Markdown.
+ *
+ *   <Schede raccolta="soggetti" />
+ */
+import type { ComponentProps } from 'astro/types';
+import { render } from 'astro:content';
+import { leggiSchede, type RaccoltaSchede } from '@/lib/schede';
+import Blocco from './Blocco.astro';
+import Card from './Card.astro';
+import Griglia from './Griglia.astro';
+import Scheda from './Scheda.astro';
+
+interface Props extends ComponentProps<typeof Griglia> {
+    raccolta: RaccoltaSchede;
+}
+
+const { raccolta, ...griglia } = Astro.props;
+
+const schede = await Promise.all(
+    (await leggiSchede(raccolta)).map(async (voce) => ({
+        id: voce.id,
+        ...voce.data,
+        Testo: (await render(voce)).Content,
+    })),
+);
+---
+
+<Griglia {...griglia}>
+    {
+        schede.map(({ id, nome, foto, inquadratura }) => (
+            <Card href={`#${id}`} nome={nome} foto={foto} inquadratura={inquadratura} />
+        ))
+    }
+</Griglia>
+
+{
+    schede.map(({ id, nome, foto, alt, didascalia, Testo }) => (
+        <Scheda id={id} titolo={nome}>
+            <Blocco foto={foto} alt={alt} didascalia={didascalia} spazioFoto="38%" allineamento="alto">
+                <Testo />
+            </Blocco>
+        </Scheda>
+    ))
+}
+
+{/* Senza JavaScript le schede non si possono aprire: si mostrano tutte in fila */}
+<noscript>
+    <style is:inline>
+        dialog[data-scheda] {
+            display: block !important;
+            position: static !important;
+            max-height: none !important;
+            margin-top: 24px !important;
+            opacity: 1 !important;
+            transform: none !important;
+        }
+
+        dialog[data-scheda] > button {
+            display: none;
+        }
+    </style>
+</noscript>

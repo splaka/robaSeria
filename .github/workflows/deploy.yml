@@ -1,0 +1,39 @@
+# A ogni push su main costruisce il sito con Astro e lo pubblica su GitHub Pages.
+# Richiede, una volta sola: Settings > Pages > Source > GitHub Actions
+name: Pubblica su GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Permette di avviarlo a mano dalla scheda Actions
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Una pubblicazione alla volta, senza interrompere quella in corso
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica il repository
+        uses: actions/checkout@v7
+      - name: Installa, controlla e costruisce il sito
+        uses: withastro/action@v6
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Pubblica
+        id: deployment
+        uses: actions/deploy-pages@v5

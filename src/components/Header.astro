@@ -1,0 +1,348 @@
+---
+/**
+ * Barra in alto con titolo e menu. Le voci si cambiano in src/config/sito.ts.
+ * Sotto i 768px il menu diventa un pannello laterale.
+ */
+import { MENU, SITO } from '@/config/sito';
+
+interface Props {
+    /** Titolo della pagina (h1). Senza, mostra il nome del sito e l'h1 resta alla pagina. */
+    titolo?: string;
+}
+
+const { titolo } = Astro.props;
+const Titolo = titolo ? 'h1' : 'p';
+
+// "/spot", "/spot.html" e "/index.html" sono la stessa pagina con o senza estensione
+const percorso = (href: string) => href.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
+const corrente = percorso(Astro.url.pathname);
+---
+
+<header class="siteHeader">
+    <button type="button" class="menuBtn" aria-label="Apri il menu" aria-expanded="false" aria-controls="siteNav">
+        <span class="menuIcon" aria-hidden="true"></span>
+    </button>
+    <Titolo class="siteTitle">{titolo ?? SITO.nome}</Titolo>
+    <div class="navBackdrop"></div>
+    <nav id="siteNav" class="siteNav" aria-label="Principale">
+        <ul>
+            {
+                MENU.map(({ href, testo }) => (
+                    <li>
+                        <a href={href} aria-current={percorso(href) === corrente ? 'page' : undefined}>
+                            {testo}
+                        </a>
+                    </li>
+                ))
+            }
+        </ul>
+    </nav>
+</header>
+
+<script>
+    const header = document.querySelector<HTMLElement>('.siteHeader')!;
+    const button = header.querySelector<HTMLButtonElement>('.menuBtn')!;
+    const nav = header.querySelector<HTMLElement>('.siteNav')!;
+    let isOpen = false;
+
+    // Unico punto in cui cambia lo stato del menu
+    function setOpen(open: boolean, { restoreFocus = true } = {}) {
+        if (open === isOpen) return;
+        isOpen = open;
+
+        document.documentElement.classList.toggle('menuOpen', open);
+        button.setAttribute('aria-expanded', String(open));
+        button.setAttribute('aria-label', open ? 'Chiudi il menu' : 'Apri il menu');
+
+        // Con il menu aperto il resto della pagina non è raggiungibile
+        for (const el of document.body.children) {
+            if (el !== header && el instanceof HTMLElement) el.inert = open;
+        }
+
+        if (open) {
+            nav.querySelector('a')?.focus();
+        } else if (restoreFocus) {
+            button.focus();
+        }
+    }
+
+    button.addEventListener('click', () => setOpen(!isOpen));
+    header.querySelector('.navBackdrop')!.addEventListener('click', () => setOpen(false));
+    nav.addEventListener('click', (e) => {
+        if ((e.target as Element).closest('a')) setOpen(false, { restoreFocus: false });
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setOpen(false);
+    });
+
+    // Passando al layout desktop il pannello non esiste più (stesso breakpoint degli stili)
+    window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+        if (e.matches) setOpen(false, { restoreFocus: false });
+    });
+</script>
+
+<style>
+    /* Header fisso con titolo e navigazione */
+    .siteHeader {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        box-sizing: border-box;
+        flex-shrink: 0;
+        height: var(--header-h);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-inline: 8px 16px;
+        background-color: black;
+        border-bottom: 2px solid #333;
+    }
+
+    .siteTitle {
+        margin: 0;
+        font-size: clamp(1.3rem, 6.5vw, 2.5rem);
+        line-height: 1;
+        white-space: nowrap;
+        animation: rainbow 1.5s infinite;
+    }
+
+    /* Pulsante: le tre linee diventano una X quando il menu è aperto */
+    .menuBtn {
+        flex: none;
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: none;
+        background: none;
+        color: white;
+        cursor: pointer;
+    }
+
+    .menuIcon,
+    .menuIcon::before,
+    .menuIcon::after {
+        width: 26px;
+        height: 4px;
+        background-color: currentColor;
+        transition: transform 0.25s ease, background-color 0.25s;
+    }
+
+    .menuIcon {
+        position: relative;
+    }
+
+    .menuIcon::before,
+    .menuIcon::after {
+        content: '';
+        position: absolute;
+        left: 0;
+    }
+
+    .menuIcon::before {
+        transform: translateY(-8px);
+    }
+
+    .menuIcon::after {
+        transform: translateY(8px);
+    }
+
+    :global(.menuOpen) .menuIcon {
+        background-color: transparent;
+    }
+
+    :global(.menuOpen) .menuIcon::before,
+    :global(.menuOpen) .menuIcon::after {
+        background-color: currentColor;
+    }
+
+    :global(.menuOpen) .menuIcon::before {
+        transform: rotate(45deg);
+    }
+
+    :global(.menuOpen) .menuIcon::after {
+        transform: rotate(-45deg);
+    }
+
+    .siteNav ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .siteNav a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: white;
+        text-decoration: none;
+        transition: color 0.2s ease, text-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    /* Cursore da videogioco accanto alla voce */
+    .siteNav a::before {
+        content: '';
+        border-block: 6px solid transparent;
+        border-left: 9px solid currentColor;
+        opacity: 0;
+        transform: translateX(-8px);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    /* Pagina corrente: etichetta piena con angoli a gradini, stile pixel */
+    .siteNav a[aria-current="page"] {
+        --step: 4px;
+        background-color: var(--accent);
+        color: black;
+        clip-path: polygon(
+            0 var(--step), var(--step) var(--step), var(--step) 0,
+            calc(100% - var(--step)) 0, calc(100% - var(--step)) var(--step), 100% var(--step),
+            100% calc(100% - var(--step)), calc(100% - var(--step)) calc(100% - var(--step)), calc(100% - var(--step)) 100%,
+            var(--step) 100%, var(--step) calc(100% - var(--step)), 0 calc(100% - var(--step))
+        );
+    }
+
+    /* Stesso effetto con mouse (più sotto) e tastiera */
+    .siteNav a:not([aria-current]):focus-visible {
+        color: var(--accent);
+        text-shadow: 0 0 10px var(--bagliore);
+    }
+
+    .siteNav a[aria-current="page"]::before,
+    .siteNav a:focus-visible::before {
+        opacity: 1;
+        transform: none;
+    }
+
+    .menuBtn:focus-visible,
+    .siteNav a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+    }
+
+    /* Sull'etichetta gialla il contorno è nero e più interno */
+    .siteNav a[aria-current="page"]:focus-visible {
+        outline-color: black;
+        outline-offset: -7px;
+    }
+
+    @media (hover: hover) {
+        .menuBtn:hover {
+            color: var(--accent);
+        }
+
+        .siteNav a:not([aria-current]):hover {
+            color: var(--accent);
+            text-shadow: 0 0 10px var(--bagliore);
+        }
+
+        .siteNav a:hover::before {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    /* Mobile: pannello laterale (stesso breakpoint dello script) */
+    @media (max-width: 767.98px) {
+        :global(.menuOpen) {
+            overflow: hidden;
+        }
+
+        .siteNav {
+            position: fixed;
+            top: var(--header-h);
+            bottom: 0;
+            left: 0;
+            width: min(280px, 80vw);
+            overflow-y: auto;
+            background-color: #333;
+            font-size: 1.4rem;
+            /* Da chiuso è escluso anche dalla navigazione con Tab */
+            visibility: hidden;
+            transform: translateX(-100%);
+            transition: transform 0.25s ease, visibility 0s 0.25s;
+        }
+
+        :global(.menuOpen) .siteNav {
+            visibility: visible;
+            transform: none;
+            transition: transform 0.25s ease, visibility 0s;
+        }
+
+        .siteNav a {
+            min-height: 56px;
+            padding-inline: 16px;
+        }
+
+        .siteNav a:not([aria-current]):active {
+            background-color: #575757;
+        }
+
+        @media (hover: hover) {
+            .siteNav a:not([aria-current]):hover:not(:active) {
+                background-color: #444;
+            }
+        }
+
+        .navBackdrop {
+            position: fixed;
+            inset: var(--header-h) 0 0;
+            background-color: rgb(0 0 0 / 0.7);
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.25s, visibility 0s 0.25s;
+        }
+
+        :global(.menuOpen) .navBackdrop {
+            visibility: visible;
+            opacity: 1;
+            transition: opacity 0.25s, visibility 0s;
+        }
+    }
+
+    /* Desktop: link sempre visibili, niente hamburger */
+    @media (min-width: 768px) {
+        .siteHeader {
+            justify-content: space-between;
+            padding-inline: 24px;
+        }
+
+        .siteTitle {
+            font-size: clamp(1.5rem, 3.2vw, 2.5rem);
+        }
+
+        .menuBtn,
+        .navBackdrop {
+            display: none;
+        }
+
+        .siteNav ul {
+            display: flex;
+        }
+
+        .siteNav a {
+            min-height: 44px;
+            padding-inline: 8px 16px;
+            font-size: 1.25rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .siteTitle {
+            animation: none;
+        }
+
+        .siteNav,
+        :global(.menuOpen) .siteNav,
+        .navBackdrop,
+        :global(.menuOpen) .navBackdrop,
+        .menuIcon,
+        .menuIcon::before,
+        .menuIcon::after,
+        .siteNav a,
+        .siteNav a::before {
+            transition: none;
+        }
+    }
+</style>

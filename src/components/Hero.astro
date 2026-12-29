@@ -1,0 +1,38 @@
+---
+/** Introduzione con titolo grande arcobaleno. Il testo sotto va fra i tag. */
+interface Props {
+    titolo: string;
+}
+
+const { titolo } = Astro.props;
+---
+
+<section class="hero">
+    <h1>{titolo}</h1>
+    <slot />
+</section>
+
+<style>
+    .hero {
+        padding-block: clamp(32px, 9vh, 88px);
+        text-align: center;
+    }
+
+    h1 {
+        margin: 0 0 16px;
+        font-size: clamp(2.75rem, 10vw, 6rem);
+        line-height: 1;
+        text-wrap: balance;
+        animation: rainbow 1.5s infinite;
+    }
+
+    .hero > :global(p) {
+        margin-inline: auto;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        h1 {
+            animation: none;
+        }
+    }
+</style>

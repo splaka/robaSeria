@@ -1,0 +1,82 @@
+---
+/** Foto con nome che porta a un'altra pagina o apre una <Scheda>. Va dentro <Griglia>. */
+import type { ImageMetadata } from 'astro';
+import Immagine from './Immagine.astro';
+
+interface Props {
+    /** Una pagina ("/spot.html") o una scheda della pagina ("#saibborg"). */
+    href: string;
+    nome: string;
+    foto: ImageMetadata;
+    /** Parte della foto da tenere visibile, come object-position. */
+    inquadratura?: string;
+}
+
+const { href, nome, foto, inquadratura = '50% 20%' } = Astro.props;
+---
+
+<li>
+    <a class="card" href={href} style={`--inquadratura: ${inquadratura}`}>
+        {/* Il nome è già scritto sotto: la foto è decorativa */}
+        <Immagine src={foto} alt="" />
+        <span>{nome}</span>
+    </a>
+</li>
+
+<style>
+    .card {
+        display: block;
+        border: 3px solid #333;
+        background-color: #1a1a1a;
+        color: white;
+        text-decoration: none;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card > :global(img) {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: var(--card-proporzioni, 3 / 4);
+        object-fit: cover;
+        object-position: var(--inquadratura);
+    }
+
+    .card span {
+        display: block;
+        padding: 12px;
+        font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+        line-height: 1.1;
+    }
+
+    .card:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+    }
+
+    @media (hover: hover) {
+        .card:hover {
+            transform: scale(1.04);
+            border-color: var(--accent);
+            box-shadow: 0 0 18px rgb(255 239 0 / 0.35);
+        }
+
+        .card:hover span {
+            animation: rainbow 1.5s infinite;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .card {
+            transition: none;
+        }
+
+        .card:hover {
+            transform: none;
+        }
+
+        .card:hover span {
+            animation: none;
+        }
+    }
+</style>

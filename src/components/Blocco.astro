@@ -1,0 +1,56 @@
+---
+/**
+ * Foto accanto al testo; su mobile la foto sta sopra. Il testo va fra i tag.
+ *
+ *   <Blocco foto={foto} alt="..." titolo="..."> <p>Testo</p> </Blocco>
+ */
+import type { ComponentProps } from 'astro/types';
+import Foto from './Foto.astro';
+
+interface Props extends Omit<ComponentProps<typeof Foto>, 'src'> {
+    foto: ComponentProps<typeof Foto>['src'];
+    titolo?: string;
+    /** Spazio della foto su desktop. */
+    spazioFoto?: string;
+    /** Testo centrato rispetto alla foto, oppure dall'alto se è lungo. */
+    allineamento?: 'centro' | 'alto';
+}
+
+const { foto, titolo, spazioFoto = '42%', allineamento = 'centro', ...altroFoto } = Astro.props;
+---
+
+<div class:list={['blocco', { alto: allineamento === 'alto' }]} style={`--spazio-foto: ${spazioFoto}`}>
+    <Foto src={foto} {...altroFoto} />
+    <div class="testo">
+        {titolo && <h2>{titolo}</h2>}
+        <slot />
+    </div>
+</div>
+
+<style>
+    .blocco {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .testo > :global(* + *) {
+        margin-top: 12px;
+    }
+
+    @media (min-width: 768px) {
+        .blocco {
+            flex-direction: row;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .alto {
+            align-items: flex-start;
+        }
+
+        .blocco > :global(figure) {
+            flex: 0 0 var(--spazio-foto);
+        }
+    }
+</style>

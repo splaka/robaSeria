@@ -1,0 +1,61 @@
+---
+/**
+ * Struttura comune a tutte le pagine: head, header con menu, contenuto e footer.
+ *
+ *   <Base titolo="Spot" barra="Spot Interessanti" noindex> ... </Base>
+ */
+import Analytics from '@/components/Analytics.astro';
+import Footer from '@/components/Footer.astro';
+import Header from '@/components/Header.astro';
+import { SITO } from '@/config/sito';
+import '@/styles/global.css';
+
+interface Props {
+    /** Nome della pagina nella scheda del browser. Senza, resta solo il nome del sito (Home). */
+    titolo?: string;
+    /** Testo nella barra in alto. Senza, è uguale a "titolo". */
+    barra?: string;
+    /** Descrizione per i motori di ricerca. */
+    descrizione?: string;
+    /** Chiede ai motori di ricerca di ignorare la pagina. */
+    noindex?: boolean;
+}
+
+const { titolo, barra = titolo, descrizione, noindex = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="it">
+    <head>
+        <meta charset="utf-8" />
+        <title>{titolo ? `${SITO.nome} - ${titolo}` : SITO.nome}</title>
+        {descrizione && <meta name="description" content={descrizione} />}
+        {noindex && <meta name="robots" content="noindex, nofollow" />}
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Tiny5&display=swap" rel="stylesheet" />
+        <Analytics />
+        <slot name="head" />
+    </head>
+    <body>
+        <Header titolo={barra} />
+        <main>
+            <slot />
+        </main>
+        <Footer />
+    </body>
+</html>
+
+<style>
+    /* Contenuto centrato, con larghezza massima */
+    main {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 1000px;
+        margin-inline: auto;
+        padding: 24px 16px;
+        flex: 1;
+    }
+</style>

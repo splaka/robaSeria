@@ -1,0 +1,8 @@
+# Generati da Astro e npm
+dist/
+.astro/
+node_modules/
+
+# Variabili d'ambiente
+.env
+.env.*

@@ -1,0 +1,22 @@
+---
+/**
+ * Foto ottimizzata: in build diventa WebP, larga al massimo "larghezza".
+ * Si può quindi mettere in src/assets/img/ la foto originale, senza ridurla a mano.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+    src: ImageMetadata;
+    /** Descrizione per chi non vede la foto. Vuota ("") se è solo decorativa. */
+    alt: string;
+    /** Larghezza massima in pixel. Una foto più piccola non viene ingrandita. */
+    larghezza?: number;
+    /** "eager" per la prima foto visibile, così compare prima. */
+    loading?: 'lazy' | 'eager';
+}
+
+const { src, alt, larghezza = 900, loading = 'lazy' } = Astro.props;
+---
+
+<Image src={src} alt={alt} width={Math.min(larghezza, src.width)} loading={loading} />

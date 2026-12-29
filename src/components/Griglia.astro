@@ -1,0 +1,39 @@
+---
+/** Griglia di <Card>. */
+interface Props {
+    /** Colonne da 600px in su. */
+    colonne?: number;
+    /** "verticale": foto 3:4, due per riga su mobile. "largo": foto 4:3, una per riga su mobile. */
+    formato?: 'verticale' | 'largo';
+}
+
+const { colonne = 3, formato = 'verticale' } = Astro.props;
+---
+
+<ul class:list={['griglia', formato]} style={`--colonne: ${colonne}`}>
+    <slot />
+</ul>
+
+<style>
+    .griglia {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        /* Letta da Card */
+        --card-proporzioni: 3 / 4;
+    }
+
+    .largo {
+        grid-template-columns: 1fr;
+        --card-proporzioni: 4 / 3;
+    }
+
+    @media (min-width: 600px) {
+        .griglia {
+            grid-template-columns: repeat(var(--colonne), 1fr);
+        }
+    }
+</style>

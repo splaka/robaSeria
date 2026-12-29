@@ -1,0 +1,40 @@
+---
+/** Foto con cornice e didascalia facoltativa. */
+import type { ComponentProps } from 'astro/types';
+import Immagine from './Immagine.astro';
+
+interface Props extends ComponentProps<typeof Immagine> {
+    didascalia?: string;
+}
+
+const { didascalia, ...immagine } = Astro.props;
+---
+
+<figure>
+    <Immagine {...immagine} />
+    {didascalia && <figcaption>{didascalia}</figcaption>}
+</figure>
+
+<style>
+    figure {
+        margin: 0;
+    }
+
+    figure > :global(img) {
+        display: block;
+        box-sizing: border-box;
+        max-width: 100%;
+        /* Evita che le foto molto alte occupino più di una schermata */
+        max-height: 75vh;
+        width: auto;
+        height: auto;
+        margin-inline: auto;
+        border: 3px double white;
+    }
+
+    figcaption {
+        margin-top: 6px;
+        font-size: 1rem;
+        text-align: center;
+    }
+</style>
