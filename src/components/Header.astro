@@ -95,15 +95,17 @@ const corrente = percorso(Astro.url.pathname);
         gap: 12px;
         padding-inline: 8px 16px;
         background-color: black;
-        border-bottom: 2px solid #333;
+        border-bottom: 3px solid var(--blu);
     }
 
     .siteTitle {
         margin: 0;
-        font-size: clamp(1.3rem, 6.5vw, 2.5rem);
+        color: var(--accent);
+        font-family: var(--font-titoli);
+        /* "Spot Interessanti" deve stare accanto al pulsante anche a 320px */
+        font-size: clamp(0.8rem, 4.2vw, 1.5rem);
         line-height: 1;
         white-space: nowrap;
-        animation: rainbow 1.5s infinite;
     }
 
     /* Pulsante: le tre linee diventano una X quando il menu è aperto */
@@ -152,11 +154,6 @@ const corrente = percorso(Astro.url.pathname);
         background-color: transparent;
     }
 
-    :global(.menuOpen) .menuIcon::before,
-    :global(.menuOpen) .menuIcon::after {
-        background-color: currentColor;
-    }
-
     :global(.menuOpen) .menuIcon::before {
         transform: rotate(45deg);
     }
@@ -176,6 +173,7 @@ const corrente = percorso(Astro.url.pathname);
         align-items: center;
         gap: 10px;
         color: white;
+        font-family: var(--font-titoli);
         text-decoration: none;
         transition: color 0.2s ease, text-shadow 0.2s ease, background-color 0.2s ease;
     }
@@ -257,7 +255,7 @@ const corrente = percorso(Astro.url.pathname);
             width: min(280px, 80vw);
             overflow-y: auto;
             background-color: #333;
-            font-size: 1.4rem;
+            font-size: 1rem;
             /* Da chiuso è escluso anche dalla navigazione con Tab */
             visibility: hidden;
             transform: translateX(-100%);
@@ -309,7 +307,7 @@ const corrente = percorso(Astro.url.pathname);
         }
 
         .siteTitle {
-            font-size: clamp(1.5rem, 3.2vw, 2.5rem);
+            font-size: clamp(1rem, 2.3vw, 1.5rem);
         }
 
         .menuBtn,
@@ -324,15 +322,11 @@ const corrente = percorso(Astro.url.pathname);
         .siteNav a {
             min-height: 44px;
             padding-inline: 8px 16px;
-            font-size: 1.25rem;
+            font-size: 0.8rem;
         }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .siteTitle {
-            animation: none;
-        }
-
         .siteNav,
         :global(.menuOpen) .siteNav,
         .navBackdrop,

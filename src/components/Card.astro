@@ -24,20 +24,29 @@ const { href, nome, foto, inquadratura = '50% 20%' } = Astro.props;
 </li>
 
 <style>
+    li {
+        container-type: inline-size;
+    }
+
     .card {
+        position: relative;
         display: block;
+        box-sizing: border-box;
+        /* Card della stessa riga alte uguali, anche se un nome va a capo */
+        height: 100%;
         border: 3px solid #333;
         background-color: #1a1a1a;
         color: white;
         text-decoration: none;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        /* A scatti, come in un vecchio gioco */
+        transition: transform 0.1s steps(2);
     }
 
     .card > :global(img) {
         display: block;
         width: 100%;
         height: auto;
-        aspect-ratio: var(--card-proporzioni, 3 / 4);
+        aspect-ratio: var(--card-proporzioni);
         object-fit: cover;
         object-position: var(--inquadratura);
     }
@@ -45,24 +54,66 @@ const { href, nome, foto, inquadratura = '50% 20%' } = Astro.props;
     .card span {
         display: block;
         padding: 12px;
-        font-size: clamp(1.25rem, 2.4vw, 1.75rem);
-        line-height: 1.1;
+        font-family: var(--font-titoli);
+        /* Segue la larghezza della card, così i nomi lunghi non escono */
+        font-size: clamp(0.8rem, 7.5cqi, 1.125rem);
+        line-height: 1.4;
+        overflow-wrap: anywhere;
     }
 
+    /* Mirino di selezione: quattro angoli attorno alla card, uno per ogni coppia di righe */
+    .card::after {
+        --lato: 20px;
+        --riga: 4px;
+        --tinta: linear-gradient(var(--accent) 0 0);
+        content: '';
+        position: absolute;
+        inset: -11px;
+        pointer-events: none;
+        visibility: hidden;
+        background:
+            var(--tinta) 0 0 / var(--lato) var(--riga), var(--tinta) 0 0 / var(--riga) var(--lato),
+            var(--tinta) 100% 0 / var(--lato) var(--riga), var(--tinta) 100% 0 / var(--riga) var(--lato),
+            var(--tinta) 0 100% / var(--lato) var(--riga), var(--tinta) 0 100% / var(--riga) var(--lato),
+            var(--tinta) 100% 100% / var(--lato) var(--riga), var(--tinta) 100% 100% / var(--riga) var(--lato);
+        background-repeat: no-repeat;
+    }
+
+    @keyframes mirino {
+        50% {
+            inset: -8px;
+        }
+    }
+
+    /* Card selezionata: stesso effetto con tastiera e mouse (più sotto) */
     .card:focus-visible {
-        outline: 3px solid var(--accent);
-        outline-offset: 3px;
+        outline: none;
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .card:focus-visible::after {
+        visibility: visible;
+        animation: mirino 0.8s steps(1) infinite;
     }
 
     @media (hover: hover) {
-        .card:hover {
-            transform: scale(1.04);
-            border-color: var(--accent);
-            box-shadow: 0 0 18px rgb(255 239 0 / 0.35);
+        /* Il mirino passa sopra le card vicine */
+        li:hover {
+            position: relative;
+            z-index: 1;
         }
 
-        .card:hover span {
-            animation: rainbow 1.5s infinite;
+        .card:hover {
+            /* Di più, il mirino uscirebbe dallo schermo nelle card larghe */
+            transform: scale(1.025);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .card:hover::after {
+            visibility: visible;
+            animation: mirino 0.8s steps(1) infinite;
         }
     }
 
@@ -75,7 +126,8 @@ const { href, nome, foto, inquadratura = '50% 20%' } = Astro.props;
             transform: none;
         }
 
-        .card:hover span {
+        .card:hover::after,
+        .card:focus-visible::after {
             animation: none;
         }
     }

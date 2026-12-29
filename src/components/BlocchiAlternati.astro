@@ -14,8 +14,10 @@
     @media (min-width: 768px) {
         .alternati > :global(.blocco:nth-child(even)) {
             flex-direction: row-reverse;
-            justify-content: space-between;
-            text-align: right;
+        }
+
+        .alternati > :global(.dialogo:nth-child(even) > .testo) {
+            margin-inline: 0 -72px;
         }
     }
 </style>

@@ -1,8 +1,12 @@
 ---
 /**
- * Foto accanto al testo; su mobile la foto sta sopra. Il testo va fra i tag.
+ * Foto con testo. Il testo va fra i tag.
  *
  *   <Blocco foto={foto} alt="..." titolo="..."> <p>Testo</p> </Blocco>
+ *
+ * stile="affiancato": testo accanto alla foto, sotto su mobile. Per testi lunghi.
+ * stile="dialogo": testo in un riquadro sopra l'angolo della foto, come nei giochi
+ * di ruolo. Per battute brevi.
  */
 import type { ComponentProps } from 'astro/types';
 import Foto from './Foto.astro';
@@ -10,16 +14,27 @@ import Foto from './Foto.astro';
 interface Props extends Omit<ComponentProps<typeof Foto>, 'src'> {
     foto: ComponentProps<typeof Foto>['src'];
     titolo?: string;
+    stile?: 'affiancato' | 'dialogo';
     /** Spazio della foto su desktop. */
     spazioFoto?: string;
-    /** Testo centrato rispetto alla foto, oppure dall'alto se è lungo. */
+    /** Solo "affiancato": testo centrato rispetto alla foto, oppure dall'alto se è lungo. */
     allineamento?: 'centro' | 'alto';
 }
 
-const { foto, titolo, spazioFoto = '42%', allineamento = 'centro', ...altroFoto } = Astro.props;
+const {
+    foto,
+    titolo,
+    stile = 'affiancato',
+    spazioFoto = stile === 'dialogo' ? '50%' : '42%',
+    allineamento = 'centro',
+    ...altroFoto
+} = Astro.props;
 ---
 
-<div class:list={['blocco', { alto: allineamento === 'alto' }]} style={`--spazio-foto: ${spazioFoto}`}>
+<div
+    class:list={['blocco', stile, { alto: allineamento === 'alto' }]}
+    style={`--spazio-foto: ${spazioFoto}; --proporzioni: ${foto.width / foto.height}`}
+>
     <Foto src={foto} {...altroFoto} />
     <div class="testo">
         {titolo && <h2>{titolo}</h2>}
@@ -31,15 +46,18 @@ const { foto, titolo, spazioFoto = '42%', allineamento = 'centro', ...altroFoto 
     .blocco {
         display: flex;
         flex-direction: column;
-        gap: 16px;
     }
 
     .testo > :global(* + *) {
         margin-top: 12px;
     }
 
+    .affiancato {
+        gap: 16px;
+    }
+
     @media (min-width: 768px) {
-        .blocco {
+        .affiancato {
             flex-direction: row;
             align-items: center;
             gap: 32px;
@@ -49,8 +67,75 @@ const { foto, titolo, spazioFoto = '42%', allineamento = 'centro', ...altroFoto 
             align-items: flex-start;
         }
 
-        .blocco > :global(figure) {
+        .affiancato > :global(figure) {
             flex: 0 0 var(--spazio-foto);
+        }
+    }
+
+    /* La cornice è larga quanto la foto anche quando è l'altezza a limitarla,
+       così il riquadro si appoggia sempre al suo bordo */
+    .dialogo > :global(figure) {
+        flex: none;
+        align-self: center;
+        width: min(var(--larghezza-foto, 100%), 75vh * var(--proporzioni));
+    }
+
+    .dialogo > :global(figure img) {
+        width: 100%;
+        max-height: none;
+    }
+
+    .dialogo > .testo {
+        position: relative;
+        box-sizing: border-box;
+        align-self: center;
+        width: min(100% - 32px, 440px);
+        margin-top: -48px;
+        padding: 16px 20px 32px;
+        border: 3px solid var(--accent);
+        background-color: var(--blu);
+    }
+
+    /* Freccia "continua" dei dialoghi */
+    .dialogo > .testo::after {
+        content: '';
+        position: absolute;
+        right: 14px;
+        bottom: 12px;
+        border-inline: 7px solid transparent;
+        border-top: 9px solid var(--accent);
+        animation: freccia 0.8s steps(1) infinite;
+    }
+
+    /* A scatti, allo stesso ritmo del mirino delle card */
+    @keyframes freccia {
+        50% {
+            transform: translateY(3px);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .dialogo > .testo::after {
+            animation: none;
+        }
+    }
+
+    .dialogo h2 {
+        color: var(--accent);
+        font-size: clamp(1rem, 1.8vw, 1.25rem);
+    }
+
+    @media (min-width: 768px) {
+        .dialogo {
+            --larghezza-foto: var(--spazio-foto);
+            flex-direction: row;
+            align-items: flex-end;
+        }
+
+        .dialogo > .testo {
+            flex: 0 1 440px;
+            align-self: flex-end;
+            margin: 0 0 40px -72px;
         }
     }
 </style>

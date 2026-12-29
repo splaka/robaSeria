@@ -2,15 +2,25 @@
 :root {
     --header-h: 64px;
     --accent: #ffef00;
+    /* Sfondo di dialoghi e intestazioni. Sul nero, testi e linee sottili si leggono male */
+    --blu: #1800ff;
     --bagliore: rgb(255 239 0 / 0.5);
+    /* Per cambiare font: qui e nel link a Google Fonts in Base.astro */
+    --font-titoli: "Press Start 2P", monospace;
+    --font-testi: "VT323", monospace;
 }
 
 html {
     color: white;
     background-color: black;
-    font-family: "Tiny5", sans-serif;
+    font-family: var(--font-testi);
+}
+
+/* I font pixel hanno un solo peso: il grassetto simulato li sfoca */
+h1,
+h2 {
+    font-family: var(--font-titoli);
     font-weight: 400;
-    font-style: normal;
 }
 
 body,
@@ -28,28 +38,12 @@ body {
 main p {
     margin: 0;
     max-width: 65ch;
-    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
-    line-height: 1.4;
+    font-size: clamp(1.35rem, 1.9vw, 1.6rem);
+    line-height: 1.25;
 }
 
 main h2 {
     margin: 0;
-    font-size: clamp(1.5rem, 3vw, 2.25rem);
-    line-height: 1.15;
-}
-
-/* Si usa con: animation: rainbow 1.5s infinite */
-@keyframes rainbow {
-    0%,
-    100% {
-        color: white;
-    }
-
-    25% {
-        color: #1800ff;
-    }
-
-    50% {
-        color: var(--accent);
-    }
+    font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+    line-height: 1.4;
 }

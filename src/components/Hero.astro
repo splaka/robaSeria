@@ -1,5 +1,5 @@
 ---
-/** Introduzione con titolo grande arcobaleno. Il testo sotto va fra i tag. */
+/** Introduzione con titolo grande. Il testo sotto va fra i tag. */
 interface Props {
     titolo: string;
 }
@@ -20,19 +20,15 @@ const { titolo } = Astro.props;
 
     h1 {
         margin: 0 0 16px;
-        font-size: clamp(2.75rem, 10vw, 6rem);
-        line-height: 1;
+        color: var(--accent);
+        font-size: clamp(1.75rem, 6vw, 3.5rem);
+        line-height: 1.3;
         text-wrap: balance;
-        animation: rainbow 1.5s infinite;
+        /* Ombra netta, in proporzione al titolo */
+        text-shadow: 0.09em 0.09em 0 var(--blu);
     }
 
     .hero > :global(p) {
         margin-inline: auto;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        h1 {
-            animation: none;
-        }
     }
 </style>
