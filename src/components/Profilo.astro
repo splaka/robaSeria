@@ -1,0 +1,64 @@
+---
+/** Classe, tipo, allineamento, radar e abilità di un soggetto. Ogni parte è facoltativa. */
+import type { NomeAllineamento } from '@/config/allineamenti';
+import type { Stats } from '@/config/stats';
+import type { NomeTipo } from '@/config/tipi';
+import AbilitaSpeciali, { type Abilita } from './Abilita.astro';
+import Allineamento from './Allineamento.astro';
+import Radar from './Radar.astro';
+import Tipo from './Tipo.astro';
+
+interface Props {
+    classe?: string;
+    tipo?: NomeTipo;
+    allineamento?: NomeAllineamento;
+    stats?: Stats;
+    abilita?: Abilita[];
+}
+
+const { classe, tipo, allineamento, stats, abilita } = Astro.props;
+---
+
+<div class="profilo">
+    {classe && <h3>{classe}</h3>}
+    {
+        (tipo || allineamento) && (
+            <div class="riga">
+                {tipo && <Tipo tipo={tipo} />}
+                {allineamento && <Allineamento allineamento={allineamento} />}
+            </div>
+        )
+    }
+    {stats && <Radar stats={stats} />}
+    {abilita && <AbilitaSpeciali abilita={abilita} />}
+</div>
+
+<style>
+    .profilo {
+        display: grid;
+        gap: 14px;
+        margin-top: 20px;
+    }
+
+    h3 {
+        margin: 0;
+        color: var(--accent);
+        font-family: var(--font-titoli);
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.4;
+    }
+
+    .riga {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 16px;
+    }
+
+    @media (min-width: 768px) {
+        .profilo {
+            margin-top: 0;
+        }
+    }
+</style>

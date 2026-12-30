@@ -1,0 +1,43 @@
+---
+/** Allineamento di un soggetto, con la sua posizione nella griglia dei nove. */
+import { ALLINEAMENTI, type NomeAllineamento } from '@/config/allineamenti';
+
+interface Props {
+    allineamento: NomeAllineamento;
+}
+
+const { allineamento } = Astro.props;
+---
+
+<p class="allineamento">
+    <span class="griglia" aria-hidden="true">
+        {Object.keys(ALLINEAMENTI).map((nome) => <span class:list={{ attivo: nome === allineamento }} />)}
+    </span>
+    {ALLINEAMENTI[allineamento]}
+</p>
+
+<style>
+    .allineamento {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.35rem;
+        line-height: 1;
+    }
+
+    .griglia {
+        flex: none;
+        display: grid;
+        grid-template-columns: repeat(3, 10px);
+        gap: 3px;
+    }
+
+    .griglia span {
+        height: 10px;
+        background-color: #444;
+    }
+
+    .griglia .attivo {
+        background-color: var(--accent);
+    }
+</style>

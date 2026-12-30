@@ -4,6 +4,8 @@
  * L'indirizzo segue la scheda aperta (soggetti.html#saibborg): si può condividere,
  * e il tasto Indietro la chiude. Il contenuto va fra i tag.
  */
+import Icona from './Icona.astro';
+
 interface Props {
     /** Indirizzo della scheda, senza spazi né accenti. Unico nella pagina. */
     id: string;
@@ -14,7 +16,9 @@ const { id, titolo } = Astro.props;
 ---
 
 <dialog class="schedaDialog" data-scheda={id} aria-labelledby={`${id}-titolo`}>
-    <button type="button" class="schedaChiudi" aria-label="Chiudi la scheda"></button>
+    <button type="button" class="schedaChiudi" aria-label="Chiudi la scheda">
+        <Icona nome="chiudi" lato={27} />
+    </button>
     <article class="scheda" id={id}>
         <h2 id={`${id}-titolo`}>{titolo}</h2>
         <div class="contenuto">
@@ -135,6 +139,27 @@ const { id, titolo } = Astro.props;
         overscroll-behavior: contain;
     }
 
+    /* Barra di scorrimento squadrata, gialla su nero */
+    .scheda::-webkit-scrollbar {
+        width: 12px;
+    }
+
+    .scheda::-webkit-scrollbar-track {
+        background-color: black;
+    }
+
+    .scheda::-webkit-scrollbar-thumb {
+        border: 3px solid black;
+        background-color: var(--accent);
+    }
+
+    /* Firefox permette di cambiare solo i colori */
+    @supports not selector(::-webkit-scrollbar) {
+        .scheda {
+            scrollbar-color: var(--accent) black;
+        }
+    }
+
     /* Il nome resta visibile mentre si scorre il testo */
     h2 {
         position: sticky;
@@ -155,27 +180,13 @@ const { id, titolo } = Astro.props;
         z-index: 1;
         width: 48px;
         height: 48px;
+        display: grid;
+        place-items: center;
         padding: 0;
         border: none;
         background: none;
         color: white;
         cursor: pointer;
-    }
-
-    .schedaChiudi::before,
-    .schedaChiudi::after {
-        content: '';
-        position: absolute;
-        top: 22px;
-        left: 11px;
-        width: 26px;
-        height: 4px;
-        background-color: currentColor;
-        transform: rotate(45deg);
-    }
-
-    .schedaChiudi::after {
-        transform: rotate(-45deg);
     }
 
     .schedaChiudi:hover {

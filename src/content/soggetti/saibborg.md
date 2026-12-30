@@ -4,6 +4,21 @@ foto: ../../assets/img/saibborg.png
 alt: "Saibborg sorridente con cappellino, occhiali e braccio robotico"
 didascalia: Saibberg sballoso.
 ordine: 3
+classe: Bardo in Standby
+tipo: nebbia
+allineamento: caotico-buono
+abilita:
+  - nome: "Mhhh?"
+    effetto: "Annulla ogni tentativo di comunicazione."
+  - nome: "Pilota automatico"
+    effetto: "Si addormenta al volante e si risveglia illeso in un fosso."
+stats:
+  forza: 5
+  swag: 5
+  cervello: 2
+  fortuna: 9
+  resistenza: 6
+  carisma: 9
 ---
 
 Saibborg è il producer ufficiale — e involontario mascotte — del microcosmo caotico che ruota

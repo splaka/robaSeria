@@ -11,6 +11,7 @@ import { leggiSchede, type RaccoltaSchede } from '@/lib/schede';
 import Blocco from './Blocco.astro';
 import Card from './Card.astro';
 import Griglia from './Griglia.astro';
+import Profilo from './Profilo.astro';
 import Scheda from './Scheda.astro';
 
 interface Props extends ComponentProps<typeof Griglia> {
@@ -23,23 +24,48 @@ const schede = await Promise.all(
     (await leggiSchede(raccolta)).map(async (voce) => ({
         id: voce.id,
         ...voce.data,
+        profilo: {
+            classe: voce.data.classe,
+            tipo: voce.data.tipo,
+            allineamento: voce.data.allineamento,
+            stats: voce.data.stats,
+            abilita: voce.data.abilita,
+        },
         Testo: (await render(voce)).Content,
     })),
 );
+
+const haProfilo = (profilo: object) => Object.values(profilo).some(Boolean);
 ---
 
 <Griglia {...griglia}>
     {
-        schede.map(({ id, nome, foto, inquadratura }) => (
-            <Card href={`#${id}`} nome={nome} foto={foto} inquadratura={inquadratura} />
+        schede.map(({ id, nome, foto, inquadratura, classe, tipo, stats }) => (
+            <Card
+                href={`#${id}`}
+                nome={nome}
+                foto={foto}
+                inquadratura={inquadratura}
+                classe={classe}
+                tipo={tipo}
+                stats={stats}
+            />
         ))
     }
 </Griglia>
 
 {
-    schede.map(({ id, nome, foto, alt, didascalia, Testo }) => (
+    schede.map(({ id, nome, foto, alt, didascalia, profilo, Testo }) => (
         <Scheda id={id} titolo={nome}>
-            <Blocco foto={foto} alt={alt} didascalia={didascalia} spazioFoto="38%" allineamento="alto">
+            <Blocco
+                stile={haProfilo(profilo) ? 'ritratto' : 'affiancato'}
+                foto={foto}
+                alt={alt}
+                didascalia={didascalia}
+                spazioFoto="38%"
+                allineamento="alto"
+            >
+                {haProfilo(profilo) && <Profilo slot="accanto" {...profilo} />}
                 <Testo />
             </Blocco>
         </Scheda>

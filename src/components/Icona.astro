@@ -1,0 +1,25 @@
+---
+/** Icona a pixel del colore del testo. I disegni sono in src/config/icone.ts. */
+import { LATO_ICONA, tracciato, type NomeIcona } from '@/config/icone';
+
+interface Props {
+    nome: NomeIcona;
+    /** Lato in px: un multiplo di 9 tiene i pixel nitidi. */
+    lato?: number;
+}
+
+const { nome, lato = 18 } = Astro.props;
+---
+
+<svg width={lato} height={lato} viewBox={`0 0 ${LATO_ICONA} ${LATO_ICONA}`} aria-hidden="true">
+    <path d={tracciato(nome)}></path>
+</svg>
+
+<style>
+    svg {
+        display: block;
+        flex: none;
+        fill: currentColor;
+        shape-rendering: crispEdges;
+    }
+</style>

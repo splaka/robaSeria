@@ -7,6 +7,9 @@
  * stile="affiancato": testo accanto alla foto, sotto su mobile. Per testi lunghi.
  * stile="dialogo": testo in un riquadro sopra l'angolo della foto, come nei giochi
  * di ruolo. Per battute brevi.
+ * stile="ritratto": foto e slot "accanto" affiancati, testo sotto a tutta larghezza.
+ *
+ * Con slot="accanto" un elemento si aggiunge alla foto. Su mobile sta sempre sotto.
  */
 import type { ComponentProps } from 'astro/types';
 import Foto from './Foto.astro';
@@ -14,8 +17,8 @@ import Foto from './Foto.astro';
 interface Props extends Omit<ComponentProps<typeof Foto>, 'src'> {
     foto: ComponentProps<typeof Foto>['src'];
     titolo?: string;
-    stile?: 'affiancato' | 'dialogo';
-    /** Spazio della foto su desktop. */
+    stile?: 'affiancato' | 'dialogo' | 'ritratto';
+    /** Spazio della foto su desktop. Non vale per "ritratto". */
     spazioFoto?: string;
     /** Solo "affiancato": testo centrato rispetto alla foto, oppure dall'alto se è lungo. */
     allineamento?: 'centro' | 'alto';
@@ -35,7 +38,10 @@ const {
     class:list={['blocco', stile, { alto: allineamento === 'alto' }]}
     style={`--spazio-foto: ${spazioFoto}; --proporzioni: ${foto.width / foto.height}`}
 >
-    <Foto src={foto} {...altroFoto} />
+    <div class="media">
+        <Foto src={foto} {...altroFoto} />
+        <slot name="accanto" />
+    </div>
     <div class="testo">
         {titolo && <h2>{titolo}</h2>}
         <slot />
@@ -52,7 +58,8 @@ const {
         margin-top: 12px;
     }
 
-    .affiancato {
+    .affiancato,
+    .ritratto {
         gap: 16px;
     }
 
@@ -63,24 +70,45 @@ const {
             gap: 32px;
         }
 
-        .alto {
+        .affiancato.alto {
             align-items: flex-start;
         }
 
-        .affiancato > :global(figure) {
+        .affiancato > .media {
             flex: 0 0 var(--spazio-foto);
+        }
+
+        .ritratto {
+            gap: 24px;
+        }
+
+        .ritratto > .media {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 32px;
+        }
+
+        /* Alta circa quanto il profilo accanto, meno sugli schermi bassi */
+        .ritratto > .media > :global(figure img) {
+            max-height: clamp(300px, 60vh, 490px);
+        }
+
+        .ritratto > .testo > :global(p) {
+            max-width: 80ch;
+            margin-inline: auto;
         }
     }
 
     /* La cornice è larga quanto la foto anche quando è l'altezza a limitarla,
        così il riquadro si appoggia sempre al suo bordo */
-    .dialogo > :global(figure) {
+    .dialogo > .media {
         flex: none;
         align-self: center;
         width: min(var(--larghezza-foto, 100%), 75vh * var(--proporzioni));
     }
 
-    .dialogo > :global(figure img) {
+    .dialogo > .media > :global(figure img) {
         width: 100%;
         max-height: none;
     }

@@ -1,0 +1,39 @@
+---
+/** Etichetta colorata con il tipo di un soggetto. I tipi si cambiano in src/config/tipi.ts. */
+import { TIPI, type NomeTipo } from '@/config/tipi';
+import Icona from './Icona.astro';
+
+interface Props {
+    tipo: NomeTipo;
+}
+
+const { nome, colore, icona } = TIPI[Astro.props.tipo];
+---
+
+<p class="tipo" style={`color: ${colore}`}>
+    <Icona nome={icona} />
+    <span class="etichetta">Tipo </span>{nome}
+</p>
+
+<style>
+    .tipo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: max-content;
+        padding: 8px 12px;
+        border: 3px solid;
+        font-family: var(--font-titoli);
+        font-size: 0.8rem;
+        line-height: 1;
+    }
+
+    /* Solo per gli screen reader */
+    .etichetta {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+</style>

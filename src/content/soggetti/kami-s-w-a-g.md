@@ -4,6 +4,21 @@ foto: ../../assets/img/kamiSwag.png
 alt: "Kami Swag su un divano rosso con visore al neon, sigaro e gamba robotica"
 didascalia: Kami nella trap.
 ordine: 2
+classe: Warlock a Scrocco
+tipo: trap
+allineamento: legale-malvagio
+abilita:
+  - nome: "Scrocco cronico"
+    effetto: "Si fa offrire un drink da chiunque."
+  - nome: "Legge di Kami"
+    effetto: "Punisce chi infrange il codice della traphouse."
+stats:
+  forza: 4
+  swag: 8
+  cervello: 3
+  fortuna: 6
+  resistenza: 5
+  carisma: 5
 ---
 
 Kami Swag è un personaggio caotico e indecifrabile. Oscilla tra rapper, spacciatore e calciatore

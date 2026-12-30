@@ -4,6 +4,7 @@
  * Sotto i 768px il menu diventa un pannello laterale.
  */
 import { MENU, SITO } from '@/config/sito';
+import Icona from './Icona.astro';
 
 interface Props {
     /** Titolo della pagina (h1). Senza, mostra il nome del sito e l'h1 resta alla pagina. */
@@ -20,7 +21,11 @@ const corrente = percorso(Astro.url.pathname);
 
 <header class="siteHeader">
     <button type="button" class="menuBtn" aria-label="Apri il menu" aria-expanded="false" aria-controls="siteNav">
-        <span class="menuIcon" aria-hidden="true"></span>
+        <span class="iconaApri">
+            <Icona nome="lista" lato={27} />
+            <span class="cursore"><Icona nome="cursore" lato={27} /></span>
+        </span>
+        <span class="iconaChiudi"><Icona nome="chiudi" lato={27} /></span>
     </button>
     <Titolo class="siteTitle">{titolo ?? SITO.nome}</Titolo>
     <div class="navBackdrop"></div>
@@ -108,7 +113,7 @@ const corrente = percorso(Astro.url.pathname);
         white-space: nowrap;
     }
 
-    /* Pulsante: le tre linee diventano una X quando il menu è aperto */
+    /* Pulsante: la lista con il cursore diventa una X quando il menu è aperto */
     .menuBtn {
         flex: none;
         width: 48px;
@@ -122,44 +127,26 @@ const corrente = percorso(Astro.url.pathname);
         cursor: pointer;
     }
 
-    .menuIcon,
-    .menuIcon::before,
-    .menuIcon::after {
-        width: 26px;
-        height: 4px;
-        background-color: currentColor;
-        transition: transform 0.25s ease, background-color 0.25s;
+    /* Lista e cursore sono sovrapposti */
+    .iconaApri {
+        display: grid;
     }
 
-    .menuIcon {
-        position: relative;
+    .iconaApri > :global(*) {
+        grid-area: 1 / 1;
     }
 
-    .menuIcon::before,
-    .menuIcon::after {
-        content: '';
-        position: absolute;
-        left: 0;
+    .cursore {
+        color: var(--accent);
     }
 
-    .menuIcon::before {
-        transform: translateY(-8px);
+    .iconaChiudi,
+    :global(.menuOpen) .iconaApri {
+        display: none;
     }
 
-    .menuIcon::after {
-        transform: translateY(8px);
-    }
-
-    :global(.menuOpen) .menuIcon {
-        background-color: transparent;
-    }
-
-    :global(.menuOpen) .menuIcon::before {
-        transform: rotate(45deg);
-    }
-
-    :global(.menuOpen) .menuIcon::after {
-        transform: rotate(-45deg);
+    :global(.menuOpen) .iconaChiudi {
+        display: block;
     }
 
     .siteNav ul {
@@ -333,9 +320,6 @@ const corrente = percorso(Astro.url.pathname);
         :global(.menuOpen) .siteNav,
         .navBackdrop,
         :global(.menuOpen) .navBackdrop,
-        .menuIcon,
-        .menuIcon::before,
-        .menuIcon::after,
         .siteNav a,
         .siteNav a::before {
             transition: none;
